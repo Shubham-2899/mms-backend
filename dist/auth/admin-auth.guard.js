@@ -23,7 +23,10 @@ let AdminAuthGuard = class AdminAuthGuard extends firebase_auth_guard_1.Firebase
             return false;
         const request = context.switchToHttp().getRequest();
         const user = request.user;
-        return user.admin === true;
+        if (user?.admin !== true) {
+            throw new common_1.ForbiddenException('Admin access required');
+        }
+        return true;
     }
 };
 exports.AdminAuthGuard = AdminAuthGuard;

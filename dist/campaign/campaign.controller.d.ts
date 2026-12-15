@@ -145,7 +145,7 @@ export declare class CampaignController {
         checkpointInterval?: number;
         _id: unknown;
         $locals: Record<string, unknown>;
-        $op: "validate" | "save" | "remove";
+        $op: "remove" | "save" | "validate";
         $where: Record<string, unknown>;
         baseModelName?: string;
         collection: import("mongoose").Collection<import("bson").Document>;

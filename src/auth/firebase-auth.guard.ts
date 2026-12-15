@@ -1,5 +1,10 @@
 // src/auth/firebase-auth.guard.ts
-import { Injectable, CanActivate, ExecutionContext } from '@nestjs/common';
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  UnauthorizedException,
+} from '@nestjs/common';
 import { FirebaseService } from './firebase.service';
 
 @Injectable()
@@ -13,7 +18,9 @@ export class FirebaseAuthGuard implements CanActivate {
     // console.log('token:', token);
 
     if (!token) {
-      return false;
+      // Throw 401 instead of returning false (NestJS turns false into 403),
+      // so clients can distinguish unauthenticated/expired requests from permission denials.
+      throw new UnauthorizedException('Authentication token missing');
     }
 
     try {
@@ -22,7 +29,8 @@ export class FirebaseAuthGuard implements CanActivate {
       request.user = decodedToken;
       return true;
     } catch (err) {
-      return false;
+      // Explicit 401 triggers token refresh and the session-expired banner on the frontend.
+      throw new UnauthorizedException('Invalid or expired authentication token');
     }
   }
 }
