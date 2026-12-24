@@ -20,7 +20,7 @@ let FirebaseAuthGuard = class FirebaseAuthGuard {
         const request = context.switchToHttp().getRequest();
         const token = request.headers.authorization?.split(' ')[1];
         if (!token) {
-            return false;
+            throw new common_1.UnauthorizedException('Authentication token missing');
         }
         try {
             const decodedToken = await this.firebaseService.verifyToken(token);
@@ -28,7 +28,7 @@ let FirebaseAuthGuard = class FirebaseAuthGuard {
             return true;
         }
         catch (err) {
-            return false;
+            throw new common_1.UnauthorizedException('Invalid or expired authentication token');
         }
     }
 };
