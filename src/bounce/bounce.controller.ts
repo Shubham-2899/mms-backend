@@ -6,7 +6,9 @@ import {
   Param,
   Query,
   Body,
+  UseGuards,
 } from '@nestjs/common';
+import { AdminAuthGuard } from '../auth/admin-auth.guard';
 import { BouncePollerService } from './bounce-poller.service';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
@@ -15,6 +17,7 @@ import {
   BouncedEmailDocument,
 } from './schemas/bounced-email.schema';
 
+@UseGuards(AdminAuthGuard)
 @Controller('/api/bounces')
 export class BounceController {
   constructor(
@@ -34,12 +37,12 @@ export class BounceController {
     @Query('page') page = '1',
     @Query('limit') limit = '50',
   ) {
-    const filter: any = {};
+    const filter: { domain?: string; bounceType?: 'hard' | 'soft' } = {};
     if (domain) filter.domain = domain;
     if (bounceType) filter.bounceType = bounceType;
 
-    const pageNum = Math.max(1, parseInt(page));
-    const limitNum = Math.min(200, parseInt(limit));
+    const pageNum = Math.max(1, parseInt(page, 10) || 1);
+    const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
     const skip = (pageNum - 1) * limitNum;
 
     const [data, total] = await Promise.all([
@@ -65,11 +68,11 @@ export class BounceController {
     try {
       const result = await this.bouncePollerService.pollDomain(domain);
       return { success: true, ...result };
-    } catch (err) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
       return {
         success: false,
-        message: err.message,
-        stack: err.stack,
+        message,
         hint: 'Check that the bounces@<domain> mailbox exists and BOUNCE_IMAP_PORT/BOUNCE_IMAP_SECURE env vars are correct',
       };
     }
@@ -95,7 +98,7 @@ export class BounceController {
    */
   @Post('check')
   async checkEmails(@Body() body: { emails: string[] }) {
-    if (!Array.isArray(body.emails) || !body.emails.length) {
+    if (!Array.isArray(body?.emails) || !body.emails.length) {
       return { success: false, message: 'emails array is required' };
     }
     const hardBounced = await this.bouncePollerService.filterHardBounces(

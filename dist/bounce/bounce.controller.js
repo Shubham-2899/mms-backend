@@ -14,6 +14,7 @@ var __param = (this && this.__param) || function (paramIndex, decorator) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.BounceController = void 0;
 const common_1 = require("@nestjs/common");
+const admin_auth_guard_1 = require("../auth/admin-auth.guard");
 const bounce_poller_service_1 = require("./bounce-poller.service");
 const mongoose_1 = require("@nestjs/mongoose");
 const mongoose_2 = require("mongoose");
@@ -29,8 +30,8 @@ let BounceController = class BounceController {
             filter.domain = domain;
         if (bounceType)
             filter.bounceType = bounceType;
-        const pageNum = Math.max(1, parseInt(page));
-        const limitNum = Math.min(200, parseInt(limit));
+        const pageNum = Math.max(1, parseInt(page, 10) || 1);
+        const limitNum = Math.min(200, Math.max(1, parseInt(limit, 10) || 50));
         const skip = (pageNum - 1) * limitNum;
         const [data, total] = await Promise.all([
             this.bouncedEmailModel
@@ -49,10 +50,10 @@ let BounceController = class BounceController {
             return { success: true, ...result };
         }
         catch (err) {
+            const message = err instanceof Error ? err.message : String(err);
             return {
                 success: false,
-                message: err.message,
-                stack: err.stack,
+                message,
                 hint: 'Check that the bounces@<domain> mailbox exists and BOUNCE_IMAP_PORT/BOUNCE_IMAP_SECURE env vars are correct',
             };
         }
@@ -65,7 +66,7 @@ let BounceController = class BounceController {
         };
     }
     async checkEmails(body) {
-        if (!Array.isArray(body.emails) || !body.emails.length) {
+        if (!Array.isArray(body?.emails) || !body.emails.length) {
             return { success: false, message: 'emails array is required' };
         }
         const hardBounced = await this.bouncePollerService.filterHardBounces(body.emails);
@@ -121,6 +122,7 @@ __decorate([
     __metadata("design:returntype", Promise)
 ], BounceController.prototype, "remove", null);
 exports.BounceController = BounceController = __decorate([
+    (0, common_1.UseGuards)(admin_auth_guard_1.AdminAuthGuard),
     (0, common_1.Controller)('/api/bounces'),
     __param(1, (0, mongoose_1.InjectModel)(bounced_email_schema_1.BouncedEmail.name)),
     __metadata("design:paramtypes", [bounce_poller_service_1.BouncePollerService,

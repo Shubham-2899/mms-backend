@@ -43,10 +43,12 @@ import { BounceController } from './bounce.controller';
 import {
   ServerDomain,
   ServerDomainSchema,
-} from 'src/servers-domains/schemas/server-domain.schema';
+} from '../servers-domains/schemas/server-domain.schema';
+import { AuthModule } from '../auth/auth.module';
 
 @Module({
   imports: [
+    AuthModule,
     MongooseModule.forFeature([
       { name: BouncedEmail.name, schema: BouncedEmailSchema },
       { name: ServerDomain.name, schema: ServerDomainSchema },
