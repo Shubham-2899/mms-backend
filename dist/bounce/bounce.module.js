@@ -13,12 +13,14 @@ const bounced_email_schema_1 = require("./schemas/bounced-email.schema");
 const bounce_poller_service_1 = require("./bounce-poller.service");
 const bounce_controller_1 = require("./bounce.controller");
 const server_domain_schema_1 = require("../servers-domains/schemas/server-domain.schema");
+const auth_module_1 = require("../auth/auth.module");
 let BounceModule = class BounceModule {
 };
 exports.BounceModule = BounceModule;
 exports.BounceModule = BounceModule = __decorate([
     (0, common_1.Module)({
         imports: [
+            auth_module_1.AuthModule,
             mongoose_1.MongooseModule.forFeature([
                 { name: bounced_email_schema_1.BouncedEmail.name, schema: bounced_email_schema_1.BouncedEmailSchema },
                 { name: server_domain_schema_1.ServerDomain.name, schema: server_domain_schema_1.ServerDomainSchema },

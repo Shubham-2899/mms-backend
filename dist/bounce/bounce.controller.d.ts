@@ -46,12 +46,10 @@ export declare class BounceController {
         errors: number;
         success: boolean;
         message?: undefined;
-        stack?: undefined;
         hint?: undefined;
     } | {
         success: boolean;
-        message: any;
-        stack: any;
+        message: string;
         hint: string;
     }>;
     pollAll(): Promise<{
